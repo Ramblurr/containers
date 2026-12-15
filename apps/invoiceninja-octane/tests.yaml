@@ -20,6 +20,7 @@ commandTests:
     args:
       - -ec
       - |
+        command -v mariadb-admin
         export DB_HOST=127.0.0.1 DB_PORT=1
         for role in app worker scheduler; do
           status=0

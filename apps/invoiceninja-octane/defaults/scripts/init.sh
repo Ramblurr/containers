@@ -22,6 +22,19 @@ if [ "--help" = "$1" ]; then
 fi
 
 case "$1" in
+    app|worker|scheduler)
+        trap 'exit 0' TERM INT
+        echo "Waiting for MariaDB"
+        until timeout -k 1 5 mariadb-admin --no-defaults --protocol=tcp \
+            --host="${DB_HOST:-127.0.0.1}" --port="${DB_PORT:-3306}" \
+            --connect-timeout=3 ping >/dev/null 2>&1; do
+            sleep 2
+        done
+        trap - TERM INT
+        ;;
+esac
+
+case "$1" in
     app)
         shift
         export LARAVEL_ROLE="app"
